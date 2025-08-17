@@ -36,6 +36,39 @@ const createTollBooth = async (req, res) => {
   }
 };
 
+/**
+ * @desc    Get all toll booths
+ * @route   GET /api/booths
+ */
+const getTollBooths = async (req, res) => {
+    try {
+        const booths = await TollBooth.find();
+        res.status(200).json(booths);
+    } catch (error) {
+        console.error(error.message);
+        res.status(500).send("Server Error");
+    }
+};
+
+/**
+ * @desc    Get a single toll booth by its database ID
+ * @route   GET /api/booths/:id
+ */
+const getTollBoothById = async (req, res) => {
+    try {
+        const booth = await TollBooth.findById(req.params.id);
+        if (!booth) {
+            return res.status(404).json({ error: "Toll booth not found" });
+        }
+        res.status(200).json(booth);
+    } catch (error) {
+        console.error(error.message);
+        res.status(500).send("Server Error");
+    }
+};
+
 module.exports = {
   createTollBooth,
+  getTollBooths,
+  getTollBoothById
 };

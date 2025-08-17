@@ -64,7 +64,7 @@ const rechargeBalance = async (req, res) => {
   }
 
   try {
-    const iotDevice  = await VehicleIot.findOne({ tagId });
+    const iotDevice = await VehicleIot.findOne({ tagId });
     if (!iotDevice) {
       return res
         .status(404)
@@ -119,26 +119,70 @@ const updateDeviceStatus = async (req, res) => {
 };
 
 const getIotDeviceDetails = async (req, res) => {
-    try {
-        const { tagId } = req.params;
+  try {
+    const { tagId } = req.params;
 
-        // Find the IoT device and use .populate() to include the full ownerVehicle document
-        const iotDevice = await VehicleIot.findOne({ tagId }).populate('ownerVehicle');
+    // Find the IoT device and use .populate() to include the full ownerVehicle document
+    const iotDevice = await VehicleIot.findOne({ tagId }).populate(
+      "ownerVehicle"
+    );
 
-        if (!iotDevice) {
-            return res.status(404).json({ error: "No IoT tag found with this tag ID" });
-        }
-
-        res.status(200).json(iotDevice);
-    } catch (error) {
-        console.error(error.message);
-        res.status(500).send("Server Error");
+    if (!iotDevice) {
+      return res
+        .status(404)
+        .json({ error: "No IoT tag found with this tag ID" });
     }
+
+    res.status(200).json(iotDevice);
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).send("Server Error");
+  }
 };
 
+// @desc all IoT devices
+// @route get /api/iot
+
+const getIotDevices = async (req, res) => {
+  try {
+    const iotDevices = await Vehicle.find().populate("ownerVehicle");
+    res.status(200).json(iotDevices);
+  } catch (error) {
+    console.error(error.message);
+    res.status(500).send("Server Error");
+  }
+};
+
+// @desc delete and IoT device by tagId
+// @route  delete /api/iot/:tagId
+
+const deleteIotDevice =async(req,res)=>{
+  try {
+    const {tagId}  = req.params;
+
+    const iotDevice = await Vehicle.findOne({tagId})
+    if(!iotDevice){
+      return res.status(400).json({error:"Not IoT tag found with this tag ID"})
+    }
+
+// unlink the device from the registered vehicle
+    await Vehicle.findByIdAndUpdate(iotDevice.ownerVehicle,{
+      $set:{iotDevice:null}
+    })
+
+    // now delete the iot device
+    await VehicleIot.findByIdAndDelete(iotDevice._id)
+    res.status(200).json({message:"IoT tag unassigned and deleted Successfully"})
+  } catch (error) {
+    console.error(error.message)
+    res.status(500).send("Server Error")
+  }
+}
 module.exports = {
   assignDevice,
   rechargeBalance,
   updateDeviceStatus,
-  getIotDeviceDetails
+  getIotDeviceDetails,
+  getIotDevices,
+  deleteIotDevice
 };
