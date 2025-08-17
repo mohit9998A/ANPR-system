@@ -1,6 +1,6 @@
 const express = require("express");
 const dotenv = require("dotenv");
-const cors = require("cors")
+const cors = require("cors");
 const connectDB = require("./config/db");
 const tollRoutes = require("./routes/tollRoutes");
 const vehicleRoutes = require("./routes/vehicleRoutes");
@@ -14,7 +14,7 @@ dotenv.config();
 connectDB();
 
 const app = express();
-app.use(cors())
+app.use(cors());
 app.use(express.json());
 
 // swagger configuration
@@ -26,7 +26,16 @@ const swaggerOptions = {
       version: "1.0.0",
       description: "API documentation for the Toll Management System",
     },
-    servers: [{ url: `http://localhost:${process.env.PORT || 8000}` }],
+    servers: [
+      {
+        url: `http://localhost:${process.env.PORT || 8000}`,
+        description: "Development Server",
+      },
+      {
+        url: "https://your-app-name.onrender.com", 
+        description: "Production Server",
+      },
+    ],
     // --- ADD ALL YOUR SCHEMAS HERE ---
     components: {
       schemas: {
