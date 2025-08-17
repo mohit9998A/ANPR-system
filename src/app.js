@@ -32,7 +32,7 @@ const swaggerOptions = {
         description: "Development Server",
       },
       {
-        url: "https://your-app-name.onrender.com", 
+        url: "https://toll-tax-server.onrender.com", 
         description: "Production Server",
       },
     ],
