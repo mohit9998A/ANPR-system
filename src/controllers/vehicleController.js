@@ -1,5 +1,8 @@
 const Vehicle = require("../models/Vehicle");
+const VehicleIot = require("../models/VehicleIot"); // <-- FIX: Import the VehicleIot model
 
+// @desc    Register a new vehicle
+// @route   POST /api/vehicles/register
 const registerVehicle = async (req, res) => {
   const { plateNumber, ownerName, vehicleType, homeTownCoordinates } = req.body;
 
@@ -19,7 +22,6 @@ const registerVehicle = async (req, res) => {
 
     const vehicleData = { plateNumber, ownerName, vehicleType };
 
-    // Add hometown if coordinates are provided
     if (homeTownCoordinates && homeTownCoordinates.length === 2) {
       vehicleData.homeTown = {
         type: "Point",
@@ -37,11 +39,14 @@ const registerVehicle = async (req, res) => {
   }
 };
 
+// @desc    Get a single vehicle by its plate number
+// @route   GET /api/vehicles/plate/:plateNumber
 const getVehicleByPlate = async (req, res) => {
   try {
     const vehicle = await Vehicle.findOne({
       plateNumber: req.params.plateNumber.toUpperCase(),
-    });
+    }).populate("iotDevice"); // <-- IMPROVEMENT: Added populate for consistency
+    
     if (!vehicle) {
       return res.status(404).json({ error: "Vehicle not found" });
     }
@@ -52,9 +57,8 @@ const getVehicleByPlate = async (req, res) => {
   }
 };
 
-// @desc get all registered vehicles
-// @route get /api/vehicle
-
+// @desc    Get all registered vehicles
+// @route   GET /api/vehicles
 const getVehicles = async (req, res) => {
   try {
     const vehicles = await Vehicle.find().populate("iotDevice");
@@ -65,25 +69,23 @@ const getVehicles = async (req, res) => {
   }
 };
 
-// @desc get a single vehicle by its database id
-// @route get /api/vehicle/:id
-
+// @desc    Get a single vehicle by its database ID
+// @route   GET /api/vehicles/:id
 const getVehicleById = async (req, res) => {
   try {
     const vehicle = await Vehicle.findById(req.params.id).populate("iotDevice");
     if (!vehicle) {
-      return res.status(404).json({ error: "Vehicle not found" });
+      return res.status(44).json({ error: "Vehicle not found" });
     }
+    res.status(200).json(vehicle); // <-- FIX: Added the success response
   } catch (err) {
     console.error(err.message);
     res.status(500).send("Server Error");
   }
 };
 
-// delete
-// @desc delete a vehicle by its id
-// @route
-
+// @desc    Delete a vehicle by its ID
+// @route   DELETE /api/vehicles/:id
 const deleteVehicle = async (req, res) => {
   try {
     const vehicle = await Vehicle.findById(req.params.id);
@@ -94,13 +96,12 @@ const deleteVehicle = async (req, res) => {
       });
     }
 
-    // if the vehicle has a linked IoT device, delete it too prevent orphaned data
-
+    // If the vehicle has a linked IoT device, delete it too to prevent orphaned data
     if (vehicle.iotDevice) {
       await VehicleIot.findByIdAndDelete(vehicle.iotDevice);
     }
 
-    // now delete the vehicle itself
+    // Now delete the vehicle itself
     await Vehicle.findByIdAndDelete(req.params.id);
     res.status(200).json({
       message: "Vehicle and associated IoT tag deleted successfully.",
