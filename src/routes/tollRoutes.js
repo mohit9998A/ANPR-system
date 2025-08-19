@@ -1,44 +1,23 @@
 const express = require("express");
 const router = express.Router();
-const {
-    registerVehicle,
-    getVehicles,
-    getVehicleById,
-    getVehicleByPlate, // <-- Re-added this
-    deleteVehicle
-} = require("../controllers/vehicleController");
+const { processToll } = require("../controllers/tollController");
 
 /**
  * @swagger
  * tags:
- *   name: Vehicles
- *   description: The vehicle management API
+ *   - name: Toll Processing
+ *     description: Core toll transaction processing
  */
 
 /**
  * @swagger
- * /api/vehicles:
- *   get:
- *     summary: Returns the list of all the vehicles
- *     tags: [Vehicles]
- *     responses:
- *       200:
- *         description: The list of the vehicles
- *         content:
- *           application/json:
- *             schema:
- *               type: array
- *               items:
- *                 $ref: '#/components/schemas/Vehicle'
- */
-router.get("/", getVehicles);
-
-/**
- * @swagger
- * /api/vehicles/register:
+ * /api/toll/process:
  *   post:
- *     summary: Register a new vehicle
- *     tags: [Vehicles]
+ *     summary: Process a vehicle crossing a toll booth
+ *     tags: [Toll Processing]
+ *     description: >
+ *       This is the core endpoint for the system.  
+ *       An IoT device at a toll booth sends a vehicle's **tagId** and the booth's **boothId** to this endpoint to process a transaction.
  *     requestBody:
  *       required: true
  *       content:
@@ -46,98 +25,23 @@ router.get("/", getVehicles);
  *           schema:
  *             type: object
  *             properties:
- *               plateNumber:
+ *               tagId:
  *                 type: string
- *               ownerName:
+ *               boothId:
  *                 type: string
- *               vehicleType:
- *                 type: string
- *               homeTownCoordinates:
- *                 type: array
- *                 items:
- *                   type: number
  *             example:
- *               plateNumber: "MH12XY1234"
- *               ownerName: "Rohan Deshmukh"
- *               vehicleType: "car"
- *               homeTownCoordinates: [73.856, 18.520]
+ *               tagId: "FASTAG-PUNE-9876"
+ *               boothId: "MPE-KHALAPUR-01"
  *     responses:
- *       201:
- *         description: The vehicle was successfully registered
- *       400:
- *         description: Bad request (e.g., missing fields, plate already exists)
+ *       '200':
+ *         description: Success (Toll paid or hometown exemption applied).
+ *       '402':
+ *         description: E-Challan - Insufficient balance.
+ *       '403':
+ *         description: E-Challan - The vehicle's tag is inactive.
+ *       '404':
+ *         description: E-Challan - Vehicle with this tag is not registered.
  */
-router.post("/register", registerVehicle);
-
-/**
- * @swagger
- * /api/vehicles/plate/{plateNumber}:
- *   get:
- *     summary: Get a vehicle by its plate number
- *     tags: [Vehicles]
- *     parameters:
- *       - in: path
- *         name: plateNumber
- *         schema:
- *           type: string
- *         required: true
- *         description: The vehicle's plate number
- *     responses:
- *       200:
- *         description: The vehicle details
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Vehicle'
- *       404:
- *         description: The vehicle was not found
- */
-router.get("/plate/:plateNumber", getVehicleByPlate);
-
-/**
- * @swagger
- * /api/vehicles/{id}:
- *   get:
- *     summary: Get a vehicle by its MongoDB ID
- *     tags: [Vehicles]
- *     parameters:
- *       - in: path
- *         name: id
- *         schema:
- *           type: string
- *         required: true
- *         description: The vehicle's MongoDB ObjectId
- *     responses:
- *       200:
- *         description: The vehicle details
- *         content:
- *           application/json:
- *             schema:
- *               $ref: '#/components/schemas/Vehicle'
- *       404:
- *         description: The vehicle was not found
- */
-router.get("/:id", getVehicleById);
-
-/**
- * @swagger
- * /api/vehicles/{id}:
- *   delete:
- *     summary: Deletes a vehicle by ID
- *     tags: [Vehicles]
- *     parameters:
- *       - in: path
- *         name: id
- *         schema:
- *           type: string
- *         required: true
- *         description: The vehicle's MongoDB ObjectId
- *     responses:
- *       200:
- *         description: Vehicle and associated IoT tag deleted successfully
- *       404:
- *         description: The vehicle was not found
- */
-router.delete("/:id", deleteVehicle);
+router.post("/process", processToll);
 
 module.exports = router;
