@@ -15,7 +15,10 @@ connectDB();
 
 const app = express();
 app.use(cors());
+app.use(cors({origin:[/\.onrender\.com$/, 'http://localhost:5173','http://localhost:5174'] }))
 app.use(express.json());
+
+app.get("/health", (req,res)=> res.status(200).send("ok"))
 
 // swagger configuration
 const swaggerOptions = {
