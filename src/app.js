@@ -8,7 +8,6 @@ const tollBoothRoutes = require("./routes/tollBoothRoutes");
 const iotRoutes = require("./routes/iotRoutes");
 const transactionRoutes = require("./routes/transactionRoutes");
 
-
 const swaggerJsDocs = require("swagger-jsdoc");
 const redoc = require("redoc-express");
 
@@ -17,10 +16,18 @@ connectDB();
 
 const app = express();
 app.use(cors());
-app.use(cors({origin:[/\.onrender\.com$/, 'http://localhost:5173','http://localhost:5174'] }))
+app.use(
+  cors({
+    origin: [
+      /\.onrender\.com$/,
+      "http://localhost:5173",
+      "http://localhost:5174",
+    ],
+  })
+);
 app.use(express.json());
 
-app.get("/health", (req,res)=> res.status(200).send("ok"))
+app.get("/health", (req, res) => res.status(200).send("ok"));
 
 // swagger configuration
 const swaggerOptions = {
@@ -37,7 +44,7 @@ const swaggerOptions = {
         description: "Development Server",
       },
       {
-        url: "https://toll-tax-server.onrender.com", 
+        url: "https://toll-tax-server.onrender.com",
         description: "Production Server",
       },
     ],
@@ -85,12 +92,34 @@ const swaggerOptions = {
             },
           },
         },
+        Transaction: {
+          type: "object",
+          properties: {
+            _id: {
+              type: "string",
+              description: "Auto-generated transaction ID",
+            },
+            vehicleId: {
+              $ref: "#/components/schemas/Vehicle",
+              description: "The vehicle involved in the transaction",
+            },
+            boothId: {
+              $ref: "#/components/schemas/TollBooth",
+              description: "The toll booth where the transaction occurred",
+            },
+            amount: { type: "number", description: "Toll amount charged" },
+            createdAt: {
+              type: "string",
+              format: "date-time",
+              description: "Transaction timestamp",
+            },
+          },
+        },
       },
     },
   },
 
-  apis: ["src/routes/*.js"], 
-
+  apis: ["src/routes/*.js"],
 };
 
 const swaggerSpec = swaggerJsDocs(swaggerOptions);
@@ -113,7 +142,6 @@ app.use("/api/vehicles", vehicleRoutes);
 app.use("/api/booths", tollBoothRoutes);
 app.use("/api/iot", iotRoutes);
 app.use("/api/transactions", transactionRoutes);
-
 
 app.get("/", (req, res) =>
   res.send(
