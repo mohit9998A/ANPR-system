@@ -1,12 +1,13 @@
 const express = require("express");
 const router = express.Router();
-const { 
-    assignDevice, 
-    rechargeBalance, 
-    updateDeviceStatus, 
-    getIotDeviceDetails,
-    getIotDevices,
-    deleteIotDevice
+const {
+  assignDevice,
+  rechargeBalance,
+  getRechargeHistory,
+  updateDeviceStatus,
+  getIotDeviceDetails,
+  getIotDevices,
+  deleteIotDevice,
 } = require("../controllers/iotController");
 
 /**
@@ -123,6 +124,37 @@ const {
  *         '404':
  *           description: The tag was not found
  *
+ *   /api/iot/{tagId}/rechargeHistory:
+ *     get:
+ *       summary: Get the recharge history of an IoT tag
+ *       tags: [IoT Devices]
+ *       parameters:
+ *         - in: path
+ *           name: tagId
+ *           schema:
+ *             type: string
+ *           required: true
+ *           description: The unique ID of the IoT tag
+ *       responses:
+ *         '200':
+ *           description: List of recharge history entries
+ *           content:
+ *             application/json:
+ *               schema:
+ *                 type: array
+ *                 items:
+ *                   type: object
+ *                   properties:
+ *                     amount:
+ *                       type: number
+ *                       example: 500
+ *                     date:
+ *                       type: string
+ *                       format: date-time
+ *                       example: "2025-09-20T12:30:00Z"
+ *         '404':
+ *           description: The tag was not found
+ *
  *   /api/iot/status:
  *     patch:
  *       summary: Activate or deactivate an IoT tag
@@ -170,6 +202,7 @@ router.get("/", getIotDevices);
 router.get("/:tagId", getIotDeviceDetails);
 router.post("/assign", assignDevice);
 router.patch("/recharge", rechargeBalance);
+router.get("/:tagId/rechargeHistory", getRechargeHistory);
 router.patch("/status", updateDeviceStatus);
 router.delete("/:tagId", deleteIotDevice);
 

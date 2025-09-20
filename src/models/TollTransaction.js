@@ -8,7 +8,7 @@ const TollTransactionSchema = new mongoose.Schema({
   amount: { type: Number, required: true },
   paymentMethod: { type: String, enum: ['cash','card','wallet','upi','auto'], default: 'auto' },
   status: { type: String, enum: ['completed','failed','pending'], default: 'completed' },
-  recordedAt: { type: Date, default: Date.now }, 
+  recordedAt: { type: Date, default: Date.now },
   createdAt: { type: Date, default: Date.now }
 });
 
