@@ -33,6 +33,12 @@ const TransactionSchema = new mongoose.Schema({
   challanGenerated: {
     type: Boolean,
     default: false,
+  },
+  // user report/flag/dispute
+  disputeStatus: {
+    type: String,
+    enum: [null, "PENDING", "RESOLVED","DENIED"],
+    default: null,
   }
 }, { timestamps: true });
 

@@ -1,6 +1,13 @@
 const express = require("express");
 const router = express.Router();
-const { getTransactions } = require("../controllers/transactionController");
+// const { getTransactions } = require("../controllers/transactionController");
+
+const {
+  getTransactions,
+  getTransactionsByVehicle,
+  reportTransaction, 
+} = require('../controllers/transactionController');
+
 
 /**
  * @swagger
@@ -27,5 +34,11 @@ const { getTransactions } = require("../controllers/transactionController");
  */
 
 router.get("/", getTransactions);
+
+// Route to get transactions for a specific vehicle (for user dashboard)
+router.route('/vehicle/:vehicleId').get(getTransactionsByVehicle);
+
+// Route for a user to report a specific transaction
+router.route('/:id/report').post(reportTransaction); // <-- This is the new line that fixes the 404
 
 module.exports = router;

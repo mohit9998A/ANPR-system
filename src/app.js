@@ -7,6 +7,7 @@ const vehicleRoutes = require("./routes/vehicleRoutes");
 const tollBoothRoutes = require("./routes/tollBoothRoutes");
 const iotRoutes = require("./routes/iotRoutes");
 const transactionRoutes = require("./routes/transactionRoutes");
+const disputeRoutes = require("./routes/disputeRoutes");
 
 const swaggerJsDocs = require("swagger-jsdoc");
 const redoc = require("redoc-express");
@@ -142,6 +143,7 @@ app.use("/api/vehicles", vehicleRoutes);
 app.use("/api/booths", tollBoothRoutes);
 app.use("/api/iot", iotRoutes);
 app.use("/api/transactions", transactionRoutes);
+app.use("/api", disputeRoutes);
 
 app.get("/", (req, res) =>
   res.send(
