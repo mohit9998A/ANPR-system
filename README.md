@@ -141,7 +141,7 @@ Server runs at `http://localhost:5000`
 
 ## Research Paper
 
-This project is documented in a 9-page research paper with empirical evaluation across 500+ hardware trials:
+This project is documented in a 9-page research paper with empirical evaluation across various trials:
 
 **"Smart Toll Tax System Using Bluetooth Low Energy and a Cloud-Based Web Application: Design, Implementation, and Evaluation"**
 — Kislay Raj, Chandigarh University (2025) | Plagiarism score: 2%
