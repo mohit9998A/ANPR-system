@@ -10,10 +10,21 @@
    "engines": {
     "node": ">=18"
   },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "description": "",
+  "keywords": [
+    "anpr",
+    "yolov8",
+    "esp32",
+    "ble",
+    "raspberry-pi",
+    "smart-toll",
+    "iot",
+    "easyocr",
+    "nodejs",
+    "mongodb"
+  ],
+  "author": "Mohit Dutta",
+  "license": "Apache-2.0",
+  "description": "Patented Contactless Smart Toll Collection System using ESP32 BLE RSSI Radar, Raspberry Pi Edge Processing, YOLOv8 ANPR & EasyOCR, Node.js/MongoDB Backend, and React Admin Dashboard.",
   "dependencies": {
     "cors": "^2.8.5",
     "dotenv": "^17.2.1",

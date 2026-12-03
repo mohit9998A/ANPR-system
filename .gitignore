@@ -1,2 +1,40 @@
-/node_modules
+# Dependencies & build outputs
+node_modules/
+toll-tax-dashboard-admin/node_modules/
+toll-tax-dashboard-admin/dist/
+toll-tax-dashboard-admin/dist-ssr/
+
+# Environment & secrets
 .env
+.env.*
+!.env.example
+
+# Logs & runtime
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# Python & Jupyter
+__pycache__/
+*.py[cod]
+*.egg-info/
+.ipynb_checkpoints/
+runs/
+
+# Large videos & generated/redundant intermediate artifacts
+*.mp4
+*.avi
+*.mov
+*.mkv
+Dataset/**/datasets/
+Newtrainedmodel/**/weights/last.pt
+Results/**/Cropped/
+
+# OS & editor
+.DS_Store
+Thumbs.db
+.vscode/*
+!.vscode/settings.json
